@@ -211,13 +211,16 @@ function Base.pop!(t::Table)
 end
 
 function Base.push!(t::Table{<:NamedTuple{names}}, v::NamedTuple{names}) where {names}
-    map(push!, columns(t), v)
+    # Convert the whole row before growing any of its columns.
+    map(push!, columns(t), convert(eltype(t), v))
     return t
 end
 
 function Base.push!(::Table, ::NamedTuple)
     throw(ArgumentError("Named tuple names do not match."))
 end
+
+Base.push!(t::Table, v) = push!(t, convert(eltype(t), v))
 
 
 function Base.append!(t::Table{<:NamedTuple{names}}, t2::Table{<:NamedTuple{names}}) where {names}
