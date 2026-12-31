@@ -262,3 +262,37 @@
         @test adapted_tbl == tbl
     end
 end
+
+@testset "push! validates rows before growing columns" begin
+    for row in ((3, "bad"), [3, 3], (a=3, b="bad"))
+        t = Table(a=[1,2], b=[1.0,2.0])
+        @test_throws MethodError push!(t, row)
+        @test t.a == [1,2]
+        @test t.b == [1.0,2.0]
+    end
+
+    t = Table(a=[1,2], b=[1.0,2.0])
+    @test_throws ArgumentError push!(t, (b=3, a=3))
+    @test t.a == [1,2]
+    @test t.b == [1.0,2.0]
+    @test push!(t, (a=3, b=3)) === t
+    @test t[3] === (a=3, b=3.0)
+
+    # Base supports conversion from a plain tuple on some Julia versions.
+    t = Table(a=[1,2], b=[1.0,2.0])
+    row = (3, 3.0)
+    converted = try
+        convert(eltype(t), row)
+    catch err
+        err
+    end
+    if converted isa Exception
+        @test_throws typeof(converted) push!(t, row)
+        @test t.a == [1,2]
+        @test t.b == [1.0,2.0]
+    else
+        @test push!(t, row) === t
+        @test t[3] === converted
+        @test length(t) == 3
+    end
+end
