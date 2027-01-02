@@ -18,8 +18,8 @@ will be more efficient with a higher-order interface.
 mutable struct FlexTable{N} <: AbstractArray{NamedTuple, N}
     data::NamedTuple{<:Any, <:Tuple{Vararg{AbstractArray{<:Any, N}}}}
 
-    # Inner constructor, to compare axes?
     function FlexTable{N}(d::NamedTuple{<:Any, <:Tuple{Vararg{AbstractArray{<:Any, N}}}}) where N
+        _check_column_axes(d)
         new(d)
     end
 end
