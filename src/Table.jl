@@ -18,7 +18,19 @@ will be more efficient with a higher-order interface.
 struct Table{T <: NamedTuple, N, Data <: NamedTuple{<:Any, <:Tuple{Vararg{AbstractArray{<:Any,N}}}}} <: AbstractArray{T, N}
     data::Data
 
-    # Inner constructor, to compare axes?
+    function Table{T,N,Data}(data) where {T <: NamedTuple, N, Data <: NamedTuple{<:Any, <:Tuple{Vararg{AbstractArray{<:Any,N}}}}}
+        d = convert(Data, data)
+        _check_column_axes(d)
+        new{T,N,Data}(d)
+    end
+end
+
+@inline function _check_column_axes(data::NamedTuple)
+    length(data) <= 1 && return nothing
+    ax = axes(first(data))
+    all(col -> axes(col) == ax, values(data)) ||
+        throw(DimensionMismatch("Table columns must have the same axes"))
+    return nothing
 end
 
 Table(ts...; kwargs...) = _table(removenothings(merge(_columns(ts...), values(kwargs))))

@@ -14,3 +14,5 @@ include("properties.jl")
 include("Table.jl")
 include("FlexTable.jl")
 include("DictTable.jl")
+
+include("constructors.jl")
